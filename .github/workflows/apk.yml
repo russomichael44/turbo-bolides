@@ -19,12 +19,16 @@ jobs:
       - run: npm install
       - run: '[ -d android ] || npm run android:init'
       - run: npm run android:sync
-      # Même clé de signature à chaque build : les nouvelles versions s'installent par-dessus l'ancienne
-      - run: mkdir -p ~/.android && cp android/debug.keystore ~/.android/debug.keystore
       # Numéro de version qui augmente à chaque build (1.0.<n>)
       - run: sed -i -E "s/versionCode [0-9]+/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk turbo-bolides.apk
+      # Vérifie que l'APK est bien signé avec la clé fixe du dépôt
+      - run: |
+          WANT=$(keytool -list -v -keystore android/debug.keystore -storepass android | grep -m1 'SHA256:' | awk '{print $2}')
+          GOT=$($ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/apksigner verify --print-certs turbo-bolides.apk | grep -m1 'SHA-256' | awk '{print $NF}')
+          echo "clé attendue $WANT / APK $GOT"
+          [ "$(echo $WANT | tr -d ':' | tr A-F a-f)" = "$GOT" ]
       - uses: actions/upload-artifact@v4
         with:
           name: turbo-bolides-apk
