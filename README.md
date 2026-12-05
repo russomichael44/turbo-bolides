@@ -29,11 +29,16 @@ Connexion pair-à-pair (WebRTC via PeerJS) : le téléphone de l'hôte fait offi
 - `build.js` : génère `www/` (page autonome, three.js et PeerJS embarqués).
 - `android/` : projet Android natif (Capacitor 6), forcé en paysage et plein écran.
 
-## Obtenir l'APK sans rien installer (GitHub Actions)
+## Télécharger l'APK (Releases)
 
-1. Pousse ce dossier dans un dépôt GitHub.
-2. Onglet **Actions** → « Construire l'APK Android » se lance tout seul.
-3. Télécharge l'artefact `turbo-bolides-apk`, dézippe, copie `app-debug.apk` sur le téléphone et installe-le (autoriser « sources inconnues »).
+Dernière version, lien direct à ouvrir sur le téléphone Android :
+**https://github.com/russomichael44/turbo-bolides/releases/latest/download/turbo-bolides.apk**
+
+Toutes les versions : onglet **Releases** du dépôt.
+
+À chaque push sur `main`, GitHub Actions (« Construire l'APK Android ») compile l'APK et le publie
+dans une nouvelle release `v1.0.<n>`. L'APK est toujours signé avec la même clé (`android/debug.keystore`),
+donc une nouvelle version s'installe par-dessus l'ancienne sans la désinstaller.
 
 ## Construire sur ton PC
 

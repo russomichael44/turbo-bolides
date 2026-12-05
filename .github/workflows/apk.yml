@@ -2,6 +2,8 @@ name: Construire l'APK Android
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -17,8 +19,22 @@ jobs:
       - run: npm install
       - run: '[ -d android ] || npm run android:init'
       - run: npm run android:sync
+      # Même clé de signature à chaque build : les nouvelles versions s'installent par-dessus l'ancienne
+      - run: mkdir -p ~/.android && cp android/debug.keystore ~/.android/debug.keystore
+      # Numéro de version qui augmente à chaque build (1.0.<n>)
+      - run: sed -i -E "s/versionCode [0-9]+/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk turbo-bolides.apk
       - uses: actions/upload-artifact@v4
         with:
           name: turbo-bolides-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: turbo-bolides.apk
+      - name: Publier dans Releases
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0.${{ github.run_number }}"
+          MSG="$(git log -1 --pretty=%s)"
+          printf '%s\n\n%s\n' "Nouveautés : $MSG" "Installation : télécharge turbo-bolides.apk sur le téléphone Android, ouvre-le et autorise l'installation d'applications inconnues si Android le demande." > notes.md
+          gh release create "$TAG" turbo-bolides.apk --target "$GITHUB_SHA" --title "Turbo Bolides $TAG" --notes-file notes.md --latest
