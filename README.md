@@ -26,6 +26,9 @@ Jeu de course de karts en 3D pour Android : 6 pilotes, dérapages avec mini-turb
 Connexion pair-à-pair (WebRTC via PeerJS) : le téléphone de l'hôte fait office de serveur, aucun serveur à héberger. La mise en relation passe par le service public gratuit PeerJS (0.peerjs.com). Sur certains réseaux mobiles très restrictifs, la connexion directe peut échouer ; en Wi-Fi ou en 4G classique, ça passe en général.
 
 - `src/game.html` : tout le jeu (three.js r128, aucun autre moteur).
+  Graphismes : modèles 3D générés par le code (mini-modeleur `Modele`), relief des circuits (`hills`, purement visuel : la physique
+  reste à plat, donc compatible en ligne), ombres portées, reflets, particules. Qualité « auto » qui s'allège toute seule si le
+  téléphone rame ; forçable dans les menus ou avec `?gfx=0`, `1` ou `2`.
 - `build.js` : génère `www/` (page autonome, three.js et PeerJS embarqués).
 - `android/` : projet Android natif (Capacitor 6), forcé en paysage et plein écran.
 
